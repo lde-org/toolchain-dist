@@ -170,15 +170,12 @@ jobs:
 
       # ── publish ─────────────────────────────────────────────────
 
+      # 7zr.exe is the standalone console extractor (i386, so it also runs under
+      # x86 emulation on Windows ARM64). Do not use 7z<ver>-arm64.exe: that is
+      # the GUI installer, which ignores `x -o<dir> -y` and blocks on input.
       - name: Download 7z extractor
-        if: matrix.arch == 'x86-64'
         shell: pwsh
-        run: Invoke-WebRequest -Uri "https://github.com/ip7z/7zip/releases/download/26.02/7zr.exe" -OutFile 7z-x86_64.exe
-
-      - name: Download 7z extractor
-        if: matrix.arch == 'aarch64'
-        shell: pwsh
-        run: Invoke-WebRequest -Uri "https://github.com/ip7z/7zip/releases/download/26.02/7z2602-arm64.exe" -OutFile 7z-aarch64.exe
+        run: Invoke-WebRequest -Uri "https://github.com/ip7z/7zip/releases/download/26.02/7zr.exe" -OutFile "7z-${{ matrix.url_arch }}.exe"
 
       - name: Publish to latest release
         uses: softprops/action-gh-release@v2
