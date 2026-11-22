@@ -7,7 +7,7 @@ on:
 env:
   LLVM_MINGW_VER: "20260616"
   # Bump this to force a cache miss and full rebuild.
-  TOOLCHAIN_REV: "1"
+  TOOLCHAIN_REV: "2"
 
 permissions:
   contents: write
@@ -124,8 +124,14 @@ jobs:
             rm -f "$clanglib"/lib/windows/libclang_rt.{"$lib","$lib"_}*
           done
 
-          # prune: cross-arch .cfg files and wrapper scripts (target sysroots removed)
-          rm -f "$root"/bin/{aarch64,arm64ec,armv7,i686}-{pc,w64}-windows-gnu.cfg
+          # prune: cross-arch .cfg files and wrapper scripts (target sysroots removed).
+          # Keep the native arch's .cfg: it pulls in mingw32-common.cfg
+          # (-fuse-ld=lld, -rtlib=compiler-rt, ...). Without it clang falls back
+          # to GNU `ld`, which here is an extensionless shell script that Windows
+          # refuses to execute (0xC1 ERROR_BAD_EXE_FORMAT).
+          for cfg in "$root"/bin/*-windows-gnu.cfg; do
+            [[ "$(basename "$cfg")" == '${{ matrix.url_arch }}'-* ]] || rm -f "$cfg"
+          done
           rm -f "$root"/bin/{aarch64,arm64ec,armv7,i686,x86_64}-w64-mingw32{uwp,}-{ld,objdump}
 
           # prune: Clang tool scripts (scan-build, etc.)
@@ -166,6 +172,10 @@ jobs:
           "$bin/mingw32-make.exe" --version
           "$bin/sh.exe" -c "echo sh ok"
           "$bin/uname.exe" -s
+          # Compile and link: --version alone does not exercise the linker setup.
+          printf 'int main(void) { return 0; }\n' > smoke.c
+          "$bin/gcc.exe" smoke.c -o smoke.exe
+          ./smoke.exe
           echo "Smoke test passed."
 
       # ── publish ─────────────────────────────────────────────────
