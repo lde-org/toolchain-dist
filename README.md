@@ -9,6 +9,16 @@ This repository provides up to date builds of a minimal Windows C/C++ toolchain 
 | **Windows** | x86-64          | [🔧 Toolchain](https://github.com/lde-org/toolchain-dist/releases/latest/download/toolchain-windows-x86-64.7z) \| [📦 7z](https://github.com/lde-org/toolchain-dist/releases/latest/download/7z-x86_64.exe) |
 | **Windows** | aarch64 (ARM64) | [🔧 Toolchain](https://github.com/lde-org/toolchain-dist/releases/latest/download/toolchain-windows-aarch64.7z) \| [📦 7z](https://github.com/lde-org/toolchain-dist/releases/latest/download/7z-aarch64.exe) |
 
+### WebAssembly
+
+Clang, `wasm-ld` and `llvm-ar` with only the WebAssembly target, for `lde compile --target web`. `wasm.sh` makes them out of [wasi-sdk](https://github.com/WebAssembly/wasi-sdk). They have no C library: lde's LuaJIT dist for the web brings it.
+
+| Platform    | x86-64 | aarch64 |
+| ----------- | ------ | ------- |
+| **Linux**   | `toolchain-wasm-linux-x86-64.tar.xz` | `toolchain-wasm-linux-aarch64.tar.xz` |
+| **macOS**   | `toolchain-wasm-macos-x86-64.tar.xz` | `toolchain-wasm-macos-aarch64.tar.xz` |
+| **Windows** | `toolchain-wasm-windows-x86-64.7z` | `toolchain-wasm-windows-aarch64.7z` |
+
 ## Download
 
 The latest builds are always available in the [latest release](https://github.com/lde-org/toolchain-dist/releases/latest).

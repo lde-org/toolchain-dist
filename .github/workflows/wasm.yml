@@ -1,0 +1,50 @@
+name: Build wasm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Wasm toolchain (${{ matrix.os }}, ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: linux, arch: x86-64, runner: ubuntu-latest }
+          - { os: linux, arch: aarch64, runner: ubuntu-24.04-arm }
+          - { os: macos, arch: x86-64, runner: macos-15-intel }
+          - { os: macos, arch: aarch64, runner: macos-latest }
+          - { os: windows, arch: x86-64, runner: windows-latest }
+          - { os: windows, arch: aarch64, runner: windows-11-arm }
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: ./wasm.sh ${{ matrix.os }} ${{ matrix.arch }}
+
+      - name: Smoke test
+        run: |
+          mkdir verify && cd verify
+          if [ ${{ matrix.os }} = windows ]; then 7z x ../toolchain-wasm-*.7z -y >/dev/null; else tar -xJf ../toolchain-wasm-*.tar.xz; fi
+          # Its own directory only: nothing of the system may be needed.
+          bin=$PWD/toolchain/bin
+          printf '#include <stddef.h>\nsize_t add(size_t a, size_t b) { return a + b; }\n' >smoke.c
+          "$bin/clang" --target=wasm32-unknown-emscripten -O2 -c smoke.c -o smoke.o
+          "$bin/wasm-ld" --no-entry --export=add smoke.o -o smoke.wasm
+          node -e 'WebAssembly.instantiate(require("fs").readFileSync("smoke.wasm")).then(m => { if (m.instance.exports.add(2, 3) !== 5) process.exit(1) })'
+
+      - name: Publish to latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          files: toolchain-wasm-*
