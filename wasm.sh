@@ -35,7 +35,7 @@ cp -L "$sdk/bin/clang$exe" "$sdk/bin/wasm-ld$exe" "$sdk/bin/llvm-ar$exe" "$root/
 mkdir "$root/lib"
 case $os in
 	linux)
-		for file in "$sdk"/lib/lib{LLVM,clang-cpp}.so.*; do
+		for file in "$sdk"/lib/lib{LLVM,clang-cpp,edit}.so.*; do
 			[ -L "$file" ] || [ -f "$file" ] && cp -L "$file" "$root/lib/"
 		done
 		;;
